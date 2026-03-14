@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>导出数据调试工具</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .debug-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .debug-title {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .data-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+        }
+        .data-key {
+            font-weight: bold;
+            color: #007bff;
+        }
+        .data-value {
+            margin-left: 10px;
+            color: #333;
+        }
+        .error {
+            color: #dc3545;
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+        .success {
+            color: #155724;
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 导出数据调试工具</h1>
+    
+    <div class="debug-section">
+        <h2 class="debug-title">📊 数据源检查</h2>
+        <button onclick="checkAllDataSources()">检查所有数据源</button>
+        <button onclick="clearDebugInfo()">清空调试信息</button>
+        <div id="debugInfo"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2 class="debug-title">📈 导出测试</h2>
+        <button onclick="testExportData()">测试导出数据</button>
+        <button onclick="exportDebugData()">导出调试数据</button>
+        <div id="exportTestInfo"></div>
+    </div>
+
+    <script>
+        function checkAllDataSources() {
+            const debugInfo = document.getElementById('debugInfo');
+            debugInfo.innerHTML = '<h3>🔍 正在检查所有数据源...</h3>';
+            
+            let html = '<h3>📊 数据源检查结果</h3>';
+            
+            // 检查所有localStorage键
+            html += '<div class="data-item"><div class="data-key">所有localStorage键:</div>';
+            const allKeys = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                allKeys.push(localStorage.key(i));
+            }
+            html += `<div class="data-value">${allKeys.join(', ')}</div></div>`;
+            
+            // 检查主要数据源
+            const dataSources = [
+                'russian_learning_progress',
+                'studyProgress', 
+                'wordMasteryStatus',
+                'russian_learning_daily',
+                'learnedWords'
+            ];
+            
+            dataSources.forEach(key => {
+                const data = localStorage.getItem(key);
+                if (data) {
+                    try {
+                        const parsed = JSON.parse(data);
+                        html += `<div class="data-item success">`;
+                        html += `<div class="data-key">✅ ${key}:</div>`;
+                        html += `<div class="data-value">数据存在 (${data.length} 字符)</div>`;
+                        
+                        // 显示关键字段
+                        if (parsed.totalWordsLearned !== undefined) {
+                            html += `<div class="data-value">- totalWordsLearned: ${parsed.totalWordsLearned}</div>`;
+                        }
+                        if (parsed.learnedWords && Array.isArray(parsed.learnedWords)) {
+                            html += `<div class="data-value">- learnedWords: ${parsed.learnedWords.length} 个单词</div>`;
+                        }
+                        if (parsed.studyHistory && Array.isArray(parsed.studyHistory)) {
+                            html += `<div class="data-value">- studyHistory: ${parsed.studyHistory.length} 天记录</div>`;
+                        }
+                        if (parsed.learnedCount !== undefined) {
+                            html += `<div class="data-value">- learnedCount: ${parsed.learnedCount}</div>`;
+                        }
+                        
+                        html += `</div>`;
+                    } catch (e) {
+                        html += `<div class="data-item error">`;
+                        html += `<div class="data-key">❌ ${key}:</div>`;
+                        html += `<div class="data-value">数据格式错误</div>`;
+                        html += `</div>`;
+                    }
+                } else {
+                    html += `<div class="data-item">`;
+                    html += `<div class="data-key">❌ ${key}:</div>`;
+                    html += `<div class="data-value">数据不存在</div>`;
+                    html += `</div>`;
+                }
+            });
+            
+            debugInfo.innerHTML = html;
+        }
+        
+        function testExportData() {
+            const exportTestInfo = document.getElementById('exportTestInfo');
+            exportTestInfo.innerHTML = '<h3>🧪 正在测试导出数据...</h3>';
+            
+            try {
+                // 模拟导出页面的数据准备逻辑
+                const progress = JSON.parse(localStorage.getItem('russian_learning_progress') || 'null');
+                const mastery = JSON.parse(localStorage.getItem('wordMasteryStatus') || 'null');
+                
+                let html = '<h3>📤 导出数据测试结果</h3>';
+                
+                if (!progress) {
+                    html += '<div class="data-item error">❌ 没有找到进度数据</div>';
+                    exportTestInfo.innerHTML = html;
+                    return;
+                }
+                
+                // 检查多个可能的数据源
+                let learnedWords = [];
+                let dataSource = '';
+                
+                if (progress.learnedWords && progress.learnedWords.length > 0) {
+                    learnedWords = progress.learnedWords;
+                    dataSource = 'progress.learnedWords';
+                } else if (progress.studyHistory && progress.studyHistory.length > 0) {
+                    // 从学习历史中提取所有单词
+                    const allWords = new Set();
+                    progress.studyHistory.forEach(day => {
+                        if (day.words && day.words.length > 0) {
+                            day.words.forEach(word => {
+                                allWords.add(word.word);
+                            });
+                        }
+                    });
+                    learnedWords = Array.from(allWords).map(word => ({ word }));
+                    dataSource = 'progress.studyHistory';
+                } else {
+                    dataSource = 'totalWordsLearned';
+                }
+                
+                html += `<div class="data-item success">✅ 数据源: ${dataSource}</div>`;
+                html += `<div class="data-item">📊 找到 ${learnedWords.length} 个单词</div>`;
+                
+                if (learnedWords.length > 0) {
+                    html += '<div class="data-item">📝 前5个单词:</div>';
+                    html += '<pre>';
+                    learnedWords.slice(0, 5).forEach((word, index) => {
+                        html += `${index + 1}. ${word.word} - ${word.meaning || '无释义'}\n`;
+                    });
+                    html += '</pre>';
+                    
+                    html += '<div class="data-item success">✅ 导出数据准备成功！</div>';
+                } else {
+                    html += '<div class="data-item error">❌ 没有找到可导出的单词</div>';
+                }
+                
+                exportTestInfo.innerHTML = html;
+                
+            } catch (error) {
+                exportTestInfo.innerHTML = `<div class="data-item error">❌ 测试失败: ${error.message}</div>`;
+            }
+        }
+        
+        function exportDebugData() {
+            try {
+                const progress = JSON.parse(localStorage.getItem('russian_learning_progress') || 'null');
+                const mastery = JSON.parse(localStorage.getItem('wordMasteryStatus') || 'null');
+                
+                const debugData = {
+                    导出时间: new Date().toISOString(),
+                    进度数据: progress,
+                    掌握数据: mastery,
+                    所有localStorage键: Object.keys(localStorage)
+                };
+                
+                const dataStr = JSON.stringify(debugData, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `俄语学习调试数据_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                URL.revokeObjectURL(url);
+                
+                alert('调试数据导出成功！');
+                
+            } catch (error) {
+                alert('调试数据导出失败: ' + error.message);
+            }
+        }
+        
+        function clearDebugInfo() {
+            document.getElementById('debugInfo').innerHTML = '';
+            document.getElementById('exportTestInfo').innerHTML = '';
+        }
+        
+        // 页面加载时自动检查
+        window.onload = function() {
+            checkAllDataSources();
+        };
+    </script>
+</body>
+</html>

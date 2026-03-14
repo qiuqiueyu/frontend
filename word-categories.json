@@ -1,0 +1,65 @@
+[
+  {
+    "id": "大学俄语1",
+    "name": "大学俄语1",
+    "description": "基础俄语词汇，适合初学者",
+    "level": "初级",
+    "wordCount": 5
+  },
+  {
+    "id": "大学俄语2",
+    "name": "大学俄语2",
+    "description": "校园生活相关词汇",
+    "level": "初级",
+    "wordCount": 5
+  },
+  {
+    "id": "大学俄语3",
+    "name": "大学俄语3",
+    "description": "进阶俄语词汇",
+    "level": "中级",
+    "wordCount": 5
+  },
+  {
+    "id": "大学俄语4",
+    "name": "大学俄语4",
+    "description": "高级俄语词汇",
+    "level": "高级",
+    "wordCount": 5
+  },
+  {
+    "id": "大学俄语5",
+    "name": "大学俄语5",
+    "description": "专业俄语词汇",
+    "level": "高级",
+    "wordCount": 5
+  },
+  {
+    "id": "大学俄语6",
+    "name": "大学俄语6",
+    "description": "文学俄语词汇",
+    "level": "高级",
+    "wordCount": 5
+  },
+  {
+    "id": "大学俄语7",
+    "name": "大学俄语7",
+    "description": "学术俄语词汇",
+    "level": "高级",
+    "wordCount": 5
+  },
+  {
+    "id": "大学俄语8",
+    "name": "大学俄语8",
+    "description": "综合俄语词汇",
+    "level": "高级",
+    "wordCount": 5
+  },
+  {
+    "id": "商务俄语",
+    "name": "商务俄语",
+    "description": "商务场合常用词汇",
+    "level": "中级",
+    "wordCount": 5
+  }
+]

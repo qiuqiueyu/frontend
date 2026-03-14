@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>清除缓存</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        button { padding: 10px 20px; margin: 10px; font-size: 16px; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>清除应用缓存</h1>
+    <button onclick="clearAllCache()">清除所有缓存</button>
+    <button onclick="clearStudyProgress()">清除学习进度</button>
+    <button onclick="clearSettings()">清除设置</button>
+    <button onclick="testWordLoading()">测试单词加载</button>
+    <div id="result"></div>
+
+    <script>
+        function clearAllCache() {
+            try {
+                // 清除所有相关的 localStorage
+                localStorage.removeItem('wordMasteryStatus');
+                localStorage.removeItem('pendingReviewWords');
+                localStorage.removeItem('reviewRound');
+                localStorage.removeItem('studyProgress');
+                localStorage.removeItem('userSettings');
+                localStorage.removeItem('authToken');
+                
+                // 清除所有音频缓存
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key && key.startsWith('sentence_')) {
+                        localStorage.removeItem(key);
+                    }
+                }
+                
+                document.getElementById('result').innerHTML = '<div class="success">✅ 所有缓存已清除！</div>';
+            } catch (error) {
+                document.getElementById('result').innerHTML = '<div class="error">❌ 清除缓存失败: ' + error.message + '</div>';
+            }
+        }
+
+        function clearStudyProgress() {
+            try {
+                localStorage.removeItem('studyProgress');
+                localStorage.removeItem('wordMasteryStatus');
+                localStorage.removeItem('pendingReviewWords');
+                document.getElementById('result').innerHTML = '<div class="success">✅ 学习进度已清除！</div>';
+            } catch (error) {
+                document.getElementById('result').innerHTML = '<div class="error">❌ 清除学习进度失败: ' + error.message + '</div>';
+            }
+        }
+
+        function clearSettings() {
+            try {
+                localStorage.removeItem('userSettings');
+                document.getElementById('result').innerHTML = '<div class="success">✅ 设置已清除！</div>';
+            } catch (error) {
+                document.getElementById('result').innerHTML = '<div class="error">❌ 清除设置失败: ' + error.message + '</div>';
+            }
+        }
+
+        function testWordLoading() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '正在测试单词加载...';
+            
+            fetch('/words/大学俄语1.json')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h3>✅ 单词加载测试成功！</h3>
+                            <p>文件路径: /words/大学俄语1.json</p>
+                            <p>单词数量: ${data.length}</p>
+                            <p>第一个单词: ${data[0].word} - ${data[0].meaning}</p>
+                        </div>
+                    `;
+                })
+                .catch(error => {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h3>❌ 单词加载测试失败</h3>
+                            <p>错误: ${error.message}</p>
+                            <p>请检查文件路径和服务器状态</p>
+                        </div>
+                    `;
+                });
+        }
+    </script>
+</body>
+</html>

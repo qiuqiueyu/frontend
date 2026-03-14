@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试单词加载</title>
+</head>
+<body>
+    <h1>测试单词文件加载</h1>
+    <button onclick="testLoadWords()">测试加载大学俄语1</button>
+    <div id="result"></div>
+
+    <script>
+        function testLoadWords() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '正在加载...';
+            
+            // 测试直接访问
+            fetch('/words/大学俄语1.json')
+                .then(response => {
+                    console.log('响应状态:', response.status);
+                    if (!response.ok) {
+                        throw new Error(`网络响应错误: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('加载成功:', data);
+                    resultDiv.innerHTML = `
+                        <h3>加载成功！</h3>
+                        <p>单词数量: ${data.length}</p>
+                        <p>第一个单词: ${data[0].word} - ${data[0].meaning}</p>
+                        <pre>${JSON.stringify(data.slice(0, 3), null, 2)}</pre>
+                    `;
+                })
+                .catch(error => {
+                    console.error('加载失败:', error);
+                    resultDiv.innerHTML = `<h3>加载失败</h3><p>错误: ${error.message}</p>`;
+                });
+        }
+    </script>
+</body>
+</html>

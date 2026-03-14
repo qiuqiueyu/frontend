@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>学习时间测试</title>
+    <script src='https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js'></script>
+</head>
+<body>
+    <div id='app'>
+        <p>学习时间: {{displayStudyTime}}分钟</p>
+        <p>历史时间: {{studyTime}}分钟</p>
+        <p>当前时间: {{currentStudyTime}}分钟</p>
+        <button @click='startTimer'>开始计时</button>
+        <button @click='stopTimer'>停止计时</button>
+    </div>
+    <script>
+        new Vue({
+            el: '#app',
+            data: {
+                studyTime: 5,
+                currentStudyTime: 0,
+                studyStartTime: null,
+                studyTimer: null
+            },
+            computed: {
+                displayStudyTime() {
+                    return this.studyTime + this.currentStudyTime;
+                }
+            },
+            methods: {
+                startTimer() {
+                    this.studyStartTime = new Date();
+                    this.studyTimer = setInterval(() => {
+                        if (this.studyStartTime) {
+                            const now = new Date();
+                            const elapsedMinutes = Math.floor((now - this.studyStartTime) / (1000 * 60));
+                            this.currentStudyTime = elapsedMinutes;
+                        }
+                    }, 1000);
+                },
+                stopTimer() {
+                    if (this.studyTimer) {
+                        clearInterval(this.studyTimer);
+                        this.studyTimer = null;
+                    }
+                    this.currentStudyTime = 0;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+

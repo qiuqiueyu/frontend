@@ -1,0 +1,3 @@
+管理员服务器运行在 http://localhost:3000
+管理员界面: http://localhost:3000/admin.html
+管理员界面(重定向): http://localhost:3000/admin

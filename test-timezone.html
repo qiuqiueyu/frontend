@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时区测试</title>
+</head>
+<body>
+    <h1>时区测试</h1>
+    <div id="time-display"></div>
+    
+    <script>
+        // 获取本地日期（北京时间）
+        function getLocalDate() {
+          const now = new Date();
+          // 转换为北京时间 (UTC+8)
+          const beijingTime = new Date(now.getTime() + (8 * 60 * 60 * 1000));
+          return beijingTime.toISOString().split('T')[0];
+        }
+        
+        function updateTime() {
+            const now = new Date();
+            const beijingTime = new Date(now.getTime() + (8 * 60 * 60 * 1000));
+            
+            document.getElementById('time-display').innerHTML = `
+                <p><strong>UTC时间:</strong> ${now.toISOString()}</p>
+                <p><strong>北京时间:</strong> ${beijingTime.toISOString()}</p>
+                <p><strong>北京日期:</strong> ${getLocalDate()}</p>
+                <p><strong>当前时间:</strong> ${new Date().toLocaleString('zh-CN', {timeZone: 'Asia/Shanghai'})}</p>
+            `;
+        }
+        
+        updateTime();
+        setInterval(updateTime, 1000);
+    </script>
+</body>
+</html>
